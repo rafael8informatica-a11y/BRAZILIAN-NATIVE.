@@ -21,8 +21,10 @@ jobs:
           python-version: "3.12"
       - name: Aceitar licencas e instalar NDK/CMake
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "ndk;28.2.13676358" "cmake;3.22.1" "platforms;android-36"
+          SDKM=$(ls /usr/local/lib/android/sdk/cmdline-tools/*/bin/sdkmanager | tail -n 1)
+          echo "sdkmanager: $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "ndk;28.2.13676358" "cmake;3.22.1" "platforms;android-36"
       - name: Compilar
         working-directory: android
         run: |
@@ -32,4 +34,3 @@ jobs:
         with:
           name: BrazilianNative-teste
           path: android/app/build/outputs/apk/release/*.apk
-          
