@@ -6,7 +6,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,12 +27,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.13
-      - name: Mostrar arquivos do projeto Android
+      - name: Mostrar onde esta a configuracao do Gradle
         run: |
-          ls -la android
-          grep -rn "com.android" android/build.gradle android/settings.gradle 2>/dev/null | head -20 || true
+          echo "== android/app =="; ls -la android/app
+          echo "== arquivos de configuracao do Gradle =="
+          find . -maxdepth 4 \( -name "settings.gradle*" -o -name "gradle.properties" -o -name "gradlew" \) -not -path "./.git/*"
       - name: Compilar
-        working-directory: android
+        working-directory: android/app
         run: gradle assembleRelease -PnxApp=peanuts -PnxPackEngine=fake --stacktrace
       - uses: actions/upload-artifact@v4
         with:
