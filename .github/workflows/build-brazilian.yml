@@ -22,14 +22,18 @@ jobs:
       - name: Aceitar licencas e instalar NDK/CMake
         run: |
           SDKM=$(ls /usr/local/lib/android/sdk/cmdline-tools/*/bin/sdkmanager | tail -n 1)
-          echo "sdkmanager: $SDKM"
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "ndk;28.2.13676358" "cmake;3.22.1" "platforms;android-36"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.13
+      - name: Mostrar arquivos do projeto Android
+        run: |
+          ls -la android
+          grep -rn "com.android" android/build.gradle android/settings.gradle 2>/dev/null | head -20 || true
       - name: Compilar
         working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleRelease -PnxApp=peanuts -PnxPackEngine=fake --stacktrace
+        run: gradle assembleRelease -PnxApp=peanuts -PnxPackEngine=fake --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: BrazilianNative-teste
